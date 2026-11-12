@@ -1,2 +1,2 @@
 # rocky
-CLI used for the Cug gamedev technology stack
+Command line interface used for the Cug gamedev technology stack.
