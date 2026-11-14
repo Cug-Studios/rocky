@@ -10,14 +10,14 @@ class BuildCommand extends Command {
 
             final path = StringTools.replace(Path.removeTrailingSlashes(Main.cwd), '\\', '/');
             if (FileSystem.exists('$path/project/Project.hx')) {
+                #if tako
+                tako.internal.tools.TakoTools.copyBinaries('$path/bin/$target');
+                Sys.println('Copying Tako binaries...');
+                #end
+
                 Sys.println('Building project...');
-                //Sys.sleep(5);
-
-                // Maybe do this here?
+                // Ask the Haxe compiler nicely to build your game.
                 // Sys.command("haxe project/$target/build-$target-$mode.hxml");
-
-                // TODO: Remove this later!
-                Sys.println('Just kidding!');
             } else {
                 Sys.println('[ERROR] No file found in directory: "${path}/project/Project.hx"!');
             }
