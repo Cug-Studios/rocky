@@ -9,6 +9,7 @@ class Main {
 
         new rocky.commands.BuildCommand();
         new rocky.commands.CreateProjectCommand();
+        new rocky.commands.RebuildCommand();
 
         // Always initialise this one last!
         new rocky.commands.HelpCommand();
