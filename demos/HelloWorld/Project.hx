@@ -32,7 +32,8 @@ class Project extends RockyProject
     var list:Array<Library> = [];
 
     // ----- Add libraries here! -----
-    list.push(Haxelib('rocky'));
+    list.push(Dev('rocky', '../../'));
+    list.push(Haxelib('hxcpp'));
     // list.push(Git('tako', {url: "https://github.com/Cug-Studios/tako", ref: "main"}));
     // list.push(Git('ample', {url: "https://github.com/Cug-Studios/ample", ref: "main"}));
 
