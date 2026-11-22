@@ -90,6 +90,10 @@ class BuildCommand extends Command
             }
         }
 
+        Sys.println('Building project...');
+        // Ask the Haxe compiler nicely to build your game.
+        // Sys.command("haxe project/$target/build-$target-$mode.hxml");
+
         File.saveContent('project/${args[1]}/build.hxml',
           hxmlCode
           + (args[2] == '-debug' ? '\n--debug' : '')
@@ -98,6 +102,11 @@ class BuildCommand extends Command
 
         var targetArgs:Array<String> = ['project/${args[1]}/build.hxml'];
         Sys.command('haxe', targetArgs);
+
+        #if tako
+        tako.internal.tools.TakoTools.copyBinaries('$path/bin/$target');
+        Sys.println('Copying Tako binaries...');
+        #end
 
         if (args[0] == 'test')
         {
@@ -118,15 +127,6 @@ class BuildCommand extends Command
               Sys.command('./project/${args[1]}/export/${buildMode}/bin/main${buildMode == 'debug' ? '-debug' : ''}.exe');
           }
         }
-
-        #if tako
-        tako.internal.tools.TakoTools.copyBinaries('$path/bin/$target');
-        Sys.println('Copying Tako binaries...');
-        #end
-
-        Sys.println('Building project...');
-        // Ask the Haxe compiler nicely to build your game.
-        // Sys.command("haxe project/$target/build-$target-$mode.hxml");
       }
       else
       {
