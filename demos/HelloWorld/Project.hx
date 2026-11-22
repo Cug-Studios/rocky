@@ -32,8 +32,7 @@ class Project extends RockyProject
     var list:Array<Library> = [];
 
     // ----- Add libraries here! -----
-    list.push(Dev('rocky', '../../'));
-    list.push(Haxelib('hxcpp'));
+    list.push(Haxelib('rocky'));
     // list.push(Git('tako', {url: "https://github.com/Cug-Studios/tako", ref: "main"}));
     // list.push(Git('ample', {url: "https://github.com/Cug-Studios/ample", ref: "main"}));
 
@@ -47,6 +46,16 @@ class Project extends RockyProject
     // ----- Add defines here! -----
     list.push({name: 'DEVELOPER_BUILD'});
     list.push({name: 'CURRENT_DATE', value: Date.now().toString()});
+
+    return list;
+  }
+
+  public override function getFlags():Array<String>
+  {
+    var list:Array<String> = [];
+
+    // ----- Add compiler flags here! -----
+    list.push('-dce no');
 
     return list;
   }

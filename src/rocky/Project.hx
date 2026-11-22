@@ -62,6 +62,12 @@ class Project
           addToHxml += '-D ${define.name}${define.value != null ? '=${define.value}' : ''}\n';
         }
 
+        var f:Array<String> = c.getFlags();
+        for (flag in f)
+        {
+          addToHxml += '$flag\n';
+        }
+
         File.saveContent('project/${rockyArgs[1]}/build.hxml', hxmlCode + addToHxml);
     }
   }
@@ -91,6 +97,11 @@ class Project
   }
 
   public function getDefines():Array<Define>
+  {
+    return [];
+  }
+
+  public function getFlags():Array<String>
   {
     return [];
   }

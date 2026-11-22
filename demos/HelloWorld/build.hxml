@@ -3,6 +3,6 @@
 -cp src
 -cp .
 -lib rocky
--D DEV_TOOLS
+-D completion
 -main Main
 --interp
