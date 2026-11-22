@@ -1,6 +1,5 @@
 -lib rocky
 -cp src
 -cp .
--main Project
+-main Main
 --cpp project/windows/export/release/bin
--cmd echo 'You can add Haxe CLI args here! These get added to your HXML in project/windows/build.hxml upon compilation'

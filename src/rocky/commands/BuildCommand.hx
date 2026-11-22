@@ -26,6 +26,7 @@ class BuildCommand extends Command {
                 Sys.command('cd $path');
 
                 // TODO: Load the project file as a dynamic object or something
+                final mainClass:String = 'Main'; // Load this from project file.
 
                 if (FileSystem.exists('$path/hmm.json')) {
                     try {
@@ -41,7 +42,7 @@ class BuildCommand extends Command {
 
                 // TODO: add auto-dependency checker for the project file.
 
-                var hxmlCode:String = '-lib rocky\n-cp src\n-cp .\n-main Project';
+                var hxmlCode:String = '-lib rocky\n-cp src\n-cp .\n-main Main';
                 if (!FileSystem.exists('project/${args[1]}'))
                     FileSystem.createDirectory('project/${args[1]}');
 
@@ -73,7 +74,7 @@ class BuildCommand extends Command {
                         case 'windows' | 'mac' | 'linux' | 'ios' | 'android':
                             // To hell with Windows file paths!
                             final slash = Sys.systemName() == 'Windows' ? '\\' : '/';
-                            Sys.command('.${slash}project${slash}${args[1]}${slash}export${slash}${buildMode}${slash}bin${slash}Project${buildMode == 'debug' ? '-debug' : ''}${Sys.systemName() == 'Windows' ? '.exe' : Sys.systemName() == 'Mac' ? '.app' : ''}');
+                            Sys.command('.${slash}project${slash}${args[1]}${slash}export${slash}${buildMode}${slash}bin${slash}$mainClass${buildMode == 'debug' ? '-debug' : ''}${Sys.systemName() == 'Windows' ? '.exe' : Sys.systemName() == 'Mac' ? '.app' : ''}');
 
                         case 'hl':
                             Sys.command('hl project/${args[1]}/export/${buildMode}/bin/main.hl');
