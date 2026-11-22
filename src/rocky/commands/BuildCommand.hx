@@ -10,6 +10,7 @@ class TestCommand extends BuildCommand
   public function new()
   {
     super('test');
+    this.doc = 'test <target> <release | debug | final> <additional hxml code> - Builds and runs an executable for the current project.';
   }
 }
 
@@ -19,7 +20,7 @@ class BuildCommand extends Command
 
   public function new(n:String = 'build')
   {
-    super(n, 'BUILD PROJECT', '$n <target> <release | debug | final> - Builds an executable for the current project.', args ->
+    super(n, 'BUILD PROJECT', '$n <target> <release | debug | final> <additional hxml code> - Builds an executable for the current project.', args ->
     {
       Sys.println('- ' + this.displayName + ' -');
 
