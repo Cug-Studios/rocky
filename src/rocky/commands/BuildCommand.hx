@@ -12,6 +12,8 @@ class TestCommand extends BuildCommand {
 }
 
 class BuildCommand extends Command {
+    public static var customTargetInterface:Array<Array<String>->Void> = [];
+
     public function new(n:String = 'build') {
         super(n, 'BUILD PROJECT', '$n <target> <release | debug | final> - Builds an executable for the current project.', args -> {
             Sys.println('- ' + this.displayName + ' -');
@@ -59,6 +61,14 @@ class BuildCommand extends Command {
 
                     case 'hlc':
                         hxmlCode += '\n-hl project/${args[1]}/export/${buildMode}/bin/main.c\n-D hlgen.makefile=hxcpp';
+
+                    default:
+                        if (customTargetInterface.length == 0) {
+                            Sys.println('No valid build target found.');
+                        } else {
+                            for (f in customTargetInterface)
+                                f(args);
+                        }
                 }
 
                 File.saveContent('project/${args[1]}/build.hxml', hxmlCode + (args[2] == '-debug' ? '\n--debug' : '') + '\n' + Std.string([for (i=>a in args) if (i > 2) a]).substr(1, -1));
