@@ -9,6 +9,8 @@ class Run {
     public static function initCommands() {
         new rocky.commands.UnknownCommand();
 
+        new rocky.commands.AliasCommand();
+
         new rocky.commands.BuildCommand();
         new rocky.commands.BuildCommand.TestCommand();
         new rocky.commands.CreateProjectCommand();
