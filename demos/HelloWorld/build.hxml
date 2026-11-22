@@ -1,4 +1,8 @@
+# This file shouldn't be edited; it is used to get the Haxe Language Server working for the
+# project when Rocky's Visual Studio Code extension isn't installed.
 -cp src
 -cp .
+-lib rocky
+-D DEV_TOOLS
 -main Main
 --interp

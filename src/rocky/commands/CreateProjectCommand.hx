@@ -24,8 +24,11 @@ class CreateProjectCommand extends Command
       File.saveContent(projectPath, defaultProject);
       File.saveContent(Path.directory(projectPath) + '/hxformat.json', allmanStyleFormat);
       File.saveContent(Path.directory(projectPath) + '/build.hxml',
-        '# Source Folders\n-cp src\n-cp .\n\n# Haxelibs\n-lib rocky\n\n# Defines\n-D DEV_TOOLS\n\n# Build Settings\n--interp\n\n# Extra Stuff\n# You can put basically anything you want here, like app icon stuff, or whatever.');
+        '# This file shouldn\'t be edited; it is used to get the Haxe Language Server working for the\n# project when Rocky\'s Visual Studio Code extension isn\'t installed.\n-cp src\n-cp .\n-lib rocky\n-D DEV_TOOLS\n-main Main\n--interp');
       File.saveContent(Path.directory(projectPath) + '/.gitignore', '/.haxelib\n/project');
+      FileSystem.createDirectory(Path.directory(projectPath) + '/src');
+      File.saveContent(Path.directory(projectPath) + '/src/Main.hx',
+        "package;\n\nclass Main\n{\n  static function main()\n  {\n    trace(\"Hello World!\");\n  }\n}\n");
 
       Sys.println('Created project "${projectName}" at: $cwd/projectName');
     });
