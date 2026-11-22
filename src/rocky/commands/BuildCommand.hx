@@ -25,6 +25,8 @@ class BuildCommand extends Command {
             if (FileSystem.exists('$path/Project.hx')) {
                 Sys.command('cd $path');
 
+                // TODO: Load the project file as a dynamic object or something
+
                 if (FileSystem.exists('$path/hmm.json')) {
                     try {
                         Sys.command('hmm-rs install');
@@ -36,6 +38,8 @@ class BuildCommand extends Command {
                         }
                     }
                 }
+
+                // TODO: add auto-dependency checker for the project file.
 
                 var hxmlCode:String = '-lib rocky\n-cp src\n-cp .\n-main Project';
                 if (!FileSystem.exists('project/${args[1]}'))
