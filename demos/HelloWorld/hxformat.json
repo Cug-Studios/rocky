@@ -1,0 +1,42 @@
+{
+  "lineEnds": {
+    "emptyCurly": "noBreak",
+    "leftCurly": "both",
+    "rightCurly": "both",
+    "blockCurly": {
+      "emptyCurly": "break",
+      "leftCurly": "both",
+      "rightCurly": "both"
+    },
+    "anonFunctionCurly": {
+      "emptyCurly": "noBreak",
+      "leftCurly": "both",
+      "rightCurly": "both"
+    },
+    "anonTypeCurly": {
+      "emptyCurly": "break",
+      "leftCurly": "both",
+      "rightCurly": "both"
+    },
+    "objectLiteralCurly": {
+      "emptyCurly": "break",
+      "leftCurly": "after",
+      "rightCurly": "both"
+    },
+    "typedefCurly": {
+      "emptyCurly": "break",
+      "leftCurly": "both",
+      "rightCurly": "both"
+    }
+  },
+  "sameLine": {
+    "ifElse": "next",
+    "doWhile": "next",
+    "tryBody": "next",
+    "tryCatch": "next"
+  },
+  "indentation": {
+    "character": "  ",
+    "tabWidth": 2
+  }
+}
