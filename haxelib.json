@@ -9,5 +9,5 @@
   "releasenote": "Initial release, everything is working correctly.",
   "contributors": ["ADA-Funni"],
   "dependencies": {},
-  "main": "rocky.Main"
+  "main": "Run"
 }

@@ -1,0 +1,5 @@
+-lib rocky
+-cp src
+-cp .
+-main Project
+--cpp project/windows/export/release/bin

@@ -1,6 +1,8 @@
-package rocky;
+package;
 
-class Main {
+import rocky.Command;
+
+class Run {
     public static var args = Sys.args();
     public static var cwd = args.pop();
 
@@ -8,6 +10,7 @@ class Main {
         new rocky.commands.UnknownCommand();
 
         new rocky.commands.BuildCommand();
+        new rocky.commands.BuildCommand.TestCommand();
         new rocky.commands.CreateProjectCommand();
         new rocky.commands.RebuildCommand();
 

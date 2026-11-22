@@ -1,15 +1,84 @@
 package rocky.commands;
 
+import sys.io.File;
 import haxe.io.Path;
 import sys.FileSystem;
 
-class BuildCommand extends Command {
+// See BuildCommand! This class only exists to tell the help menu that it exists.
+class TestCommand extends BuildCommand {
     public function new() {
-        super('build', 'BUILD PROJECT', 'build <target> <release | debug | final> - Builds an executable for the current project.', args -> {
+        super('test');
+    }
+}
+
+class BuildCommand extends Command {
+    public function new(n:String = 'build') {
+        super(n, 'BUILD PROJECT', '$n <target> <release | debug | final> - Builds an executable for the current project.', args -> {
             Sys.println('- ' + this.displayName + ' -');
 
-            final path = StringTools.replace(Path.removeTrailingSlashes(Main.cwd), '\\', '/');
-            if (FileSystem.exists('$path/project/Project.hx')) {
+            if (args.length < 2) {
+                Sys.println("You didn't add a target [windows, mac, linux, ios, android, emscripten] to build from.");
+                return;
+            }
+
+            final path = StringTools.replace(Path.removeTrailingSlashes(Run.cwd), '\\', '/');
+            if (FileSystem.exists('$path/Project.hx')) {
+                Sys.command('cd $path');
+
+                if (FileSystem.exists('$path/hmm.json')) {
+                    try {
+                        Sys.command('hmm-rs install');
+                    } catch(e) {
+                        try {
+                            Sys.command('hmm install');
+                        } catch(e) {
+                            trace("No HMM or HMM-RS found!");
+                        }
+                    }
+                }
+
+                var hxmlCode:String = '-lib rocky\n-cp src\n-cp .\n-main Project';
+                if (!FileSystem.exists('project/${args[1]}'))
+                    FileSystem.createDirectory('project/${args[1]}');
+
+                File.saveContent('project/${args[1]}/.gitignore', '/export');
+
+                final buildMode:String = args.length > 2 ? args[2].substr(1) : 'release';
+
+                switch(args[1]) {
+                    case 'windows' | 'mac' | 'linux' | 'ios' | 'android':
+                        hxmlCode += '\n--cpp project/${args[1]}/export/${buildMode}/bin';
+
+                    case 'hl':
+                        hxmlCode += '\n-hl project/${args[1]}/export/${buildMode}/bin/main.hl';
+
+                    case 'hlc':
+                        hxmlCode += '\n-hl project/${args[1]}/export/${buildMode}/bin/main.c\n-D hlgen.makefile=hxcpp';
+                }
+
+                File.saveContent('project/${args[1]}/build.hxml', hxmlCode + (args[2] == '-debug' ? '\n--debug' : '') + '\n' + Std.string([for (i=>a in args) if (i > 2) a]).substr(1, -1));
+
+                var targetArgs:Array<String> = ['project/${args[1]}/build.hxml'];
+                Sys.command('haxe', targetArgs);
+
+                if (args[0] == 'test') {
+                    switch(args[1]) {
+                        case 'html5' | 'web':
+                            Sys.command('./project/${args[1]}/export/${buildMode}/bin/index.html');
+
+                        case 'windows' | 'mac' | 'linux' | 'ios' | 'android':
+                            // To hell with Windows file paths!
+                            final slash = Sys.systemName() == 'Windows' ? '\\' : '/';
+                            Sys.command('.${slash}project${slash}${args[1]}${slash}export${slash}${buildMode}${slash}bin${slash}Project${buildMode == 'debug' ? '-debug' : ''}${Sys.systemName() == 'Windows' ? '.exe' : Sys.systemName() == 'Mac' ? '.app' : ''}');
+
+                        case 'hl':
+                            Sys.command('hl project/${args[1]}/export/${buildMode}/bin/main.hl');
+
+                        case 'hlc':
+                            Sys.command('./project/${args[1]}/export/${buildMode}/bin/main${buildMode == 'debug' ? '-debug' : ''}.exe');
+                    }
+                }
+
                 #if tako
                 tako.internal.tools.TakoTools.copyBinaries('$path/bin/$target');
                 Sys.println('Copying Tako binaries...');
@@ -19,7 +88,7 @@ class BuildCommand extends Command {
                 // Ask the Haxe compiler nicely to build your game.
                 // Sys.command("haxe project/$target/build-$target-$mode.hxml");
             } else {
-                Sys.println('[ERROR] No file found in directory: "${path}/project/Project.hx"!');
+                Sys.println('[ERROR] No file found in directory: "${path}/Project.hx"!');
             }
         });
     }

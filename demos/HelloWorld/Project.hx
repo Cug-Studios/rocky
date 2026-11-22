@@ -7,5 +7,8 @@ class Project extends rocky.Project {
 
   public function new() {
     super();
+
+    id = 'My ID';
+    trace(id);
   }
 }
