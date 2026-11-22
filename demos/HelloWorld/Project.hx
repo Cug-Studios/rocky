@@ -3,10 +3,16 @@ package;
 import rocky.Project as RockyProject;
 import rocky.AppConfig;
 import rocky.Library;
+import rocky.Define;
 
 class Project extends RockyProject
 {
-  public function getAppConfig():AppConfig
+  static function main()
+  {
+    RockyProject.main();
+  }
+
+  public override function getAppConfig():AppConfig
   {
     var config:AppConfig = {};
     config.name = "A Game";
@@ -21,24 +27,36 @@ class Project extends RockyProject
     return config;
   }
 
-  public function getLibraries():Array<Library>
+  public override function getLibraries():Array<Library>
   {
     var list:Array<Library> = [];
 
     // ----- Add libraries here! -----
-    list.push(Haxelib('rocky'));
+    list.push(Dev('rocky', '../../'));
+    list.push(Haxelib('hxcpp'));
     // list.push(Git('tako', {url: "https://github.com/Cug-Studios/tako", ref: "main"}));
     // list.push(Git('ample', {url: "https://github.com/Cug-Studios/ample", ref: "main"}));
 
     return list;
   }
 
-  public function onPrebuild():Void
+  public override function getDefines():Array<Define>
+  {
+    var list:Array<Define> = [];
+
+    // ----- Add defines here! -----
+    list.push({name: 'DEVELOPER_BUILD'});
+    list.push({name: 'CURRENT_DATE', value: Date.now().toString()});
+
+    return list;
+  }
+
+  public override function onPrebuild():Void
   {
     trace('Prebuild!');
   }
 
-  public function onPostbuild():Void
+  public override function onPostbuild():Void
   {
     trace('Postbuild!');
   }

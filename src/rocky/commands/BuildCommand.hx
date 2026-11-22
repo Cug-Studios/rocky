@@ -35,31 +35,29 @@ class BuildCommand extends Command
       {
         Sys.command('cd $path');
 
-        // TODO: Load the project file as a dynamic object or something
-        final mainClass:String = 'Main'; // Load this from project file.
-
         if (FileSystem.exists('$path/hmm.json'))
         {
-          try
+          if (Sys.command('hmm-rs install') != 0)
           {
-            Sys.command('hmm-rs install');
-          }
-          catch (e)
-          {
-            try
+            if (Sys.command('hmm install') != 0)
             {
-              Sys.command('hmm install');
-            }
-            catch (e)
-            {
-              trace("No HMM or HMM-RS found!");
+              Sys.println("No HMM or HMM-RS found! Using base Haxelib...");
+              Sys.command('haxe -cp src -cp . -lib rocky -main Project -D mode=1 --interp');
             }
           }
         }
+        else
+        {
+          Sys.println("No HMM or HMM-RS configuration found! Using base Haxelib...");
+          Sys.command('haxe -cp src -cp . -lib rocky -main Project -D mode=1 --interp');
+        }
 
-        // TODO: add auto-dependency checker for the project file.
+        // Get the main class's name
+        Sys.command('haxe -cp src -cp . -lib rocky -main Project -D mode=0 --interp');
+        final mainClass:String = File.getContent('_____mainClass_____.txt'); // Load this from project file.
+        FileSystem.deleteFile('_____mainClass_____.txt');
 
-        var hxmlCode:String = '-lib rocky\n-cp src\n-cp .\n-main Main';
+        var hxmlCode:String = '-lib rocky\n-cp src\n-cp .\n-main $mainClass';
         if (!FileSystem.exists('project/${args[1]}'))
           FileSystem.createDirectory('project/${args[1]}');
 
@@ -94,11 +92,18 @@ class BuildCommand extends Command
         // Ask the Haxe compiler nicely to build your game.
         // Sys.command("haxe project/$target/build-$target-$mode.hxml");
 
-        File.saveContent('project/${args[1]}/build.hxml',
-          hxmlCode
-          + (args[2] == '-debug' ? '\n--debug' : '')
-          + '\n'
-          + Std.string([for (i => a in args) if (i > 2) a]).substr(1, -1));
+        hxmlCode += (args[2] == '-debug' ? '\n--debug' : '') + '\n' + Std.string([for (i => a in args) if (i > 2) a]).substr(1, -1);
+
+        File.saveContent('project/${args[1]}/build.hxml', hxmlCode);
+
+        // Add defines
+        var argsAsString = '';
+        for (a in args)
+        {
+          argsAsString += '${a},';
+        }
+        argsAsString = argsAsString.substr(0, -1);
+        Sys.command('haxe -cp src -cp . -lib rocky -main Project -D mode=2 -D rockyArgs=${argsAsString} --interp');
 
         var targetArgs:Array<String> = ['project/${args[1]}/build.hxml'];
         Sys.command('haxe', targetArgs);
