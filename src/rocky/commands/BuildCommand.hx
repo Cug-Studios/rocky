@@ -74,7 +74,7 @@ class BuildCommand extends Command
             hxmlCode += '\n-hl project/${args[1]}/export/${buildMode}/bin/hlboot.dat';
 
           case 'hlc':
-            hxmlCode += '\n-hl project/${args[1]}/export/${buildMode}/bin/$mainClass.c\n-D hlgen.makefile=hxcpp';
+            hxmlCode += '\n-hl project/${args[1]}/export/${buildMode}/bin/$mainClass.c';
 
           default:
             if (customTargetInterface.length == 0)
