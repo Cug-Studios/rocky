@@ -35,13 +35,16 @@ class Project
           switch (lib)
           {
             case Haxelib(name, version):
-              Sys.command('haxelib install $name ${version != null ? version : ''}');
+              if (Sys.command('haxelib install $name ${version != null ? version : ''}') != 0)
+                Sys.println('Couldn\'t install $name, is your Internet connection working?');
 
             case Git(name, params):
-              Sys.command('haxelib git $name ${params.url} ${params.ref != null ? params.ref : ''} ${params.path != null ? params.path : ''}');
+              if (Sys.command('haxelib git $name ${params.url} ${params.ref != null ? params.ref : ''} ${params.path != null ? params.path : ''}') != 0)
+                Sys.println('Couldn\'t install $name, is your Internet connection working?');
 
             case Dev(name, path):
-              Sys.command('haxelib dev $name $path');
+              if (Sys.command('haxelib dev $name $path') != 0)
+                Sys.println('Couldn\'t install $name, is your Internet connection working?');
           }
         }
 

@@ -58,7 +58,9 @@ class BuildCommand extends Command
         if (!FileSystem.exists('.haxelib/rocky'))
         {
           Sys.println("Rocky hasn't been installed. Installing from GitHub...");
-          Sys.command('haxelib git rocky https://github.com/Cug-Studios/rocky');
+          
+          if (Sys.command('haxelib git rocky https://github.com/Cug-Studios/rocky') != 0)
+            Sys.println('\nCouldn\'t install rocky, is your Internet connection working?');
         }
 
         // Get the main class's name
@@ -100,7 +102,7 @@ class BuildCommand extends Command
             }
         }
 
-        Sys.println('Building project...');
+        Sys.println('Building project...\n');
         // Ask the Haxe compiler nicely to build your game.
         // Sys.command("haxe project/$target/build-$target-$mode.hxml");
 
