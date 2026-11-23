@@ -1,12 +1,14 @@
 package rocky;
 
+import rocky.Library;
 import sys.FileSystem;
-import haxe.Json;
 import sys.io.File;
 import haxe.macro.Compiler;
 
 class Project
 {
+  private static var isInstallingDependencies:Bool = false;
+
   static function main()
   {
     var c = Type.createInstance(Type.resolveClass('Project'), []);
@@ -19,8 +21,10 @@ class Project
         File.saveContent('_____mainClass_____.txt', c.getAppConfig().mainClass);
 
       case '1':
-        var l:Array<Library> = c.getLibraries();
-        for (lib in l)
+        isInstallingDependencies = true;
+
+        var l:LibraryList = c.getLibraries();
+        for (lib in l.list)
         {
           if (lib == null || FileSystem.exists('.haxelib/${StringTools.replace(lib.getParameters()[0], '.', ',')}'))
             continue;
@@ -47,8 +51,21 @@ class Project
         final hxmlCode = File.getContent('project/${rockyArgs[1]}/build.hxml');
         var addToHxml:String = '\n';
 
-        var l:Array<Library> = c.getLibraries();
-        for (lib in l)
+        c.target = rockyArgs[1];
+        switch (c.target)
+        {
+          case 'interp' | 'eval':
+            c.language = 'eval';
+
+          case 'windows' | 'mac' | 'linux' | 'ios' | 'android' | 'cpp':
+            c.language = 'cpp';
+
+          case 'hl' | 'hlc':
+            c.language = 'hl';
+        }
+
+        var l:LibraryList = c.getLibraries();
+        for (lib in l.list)
         {
           if (lib == null || StringTools.contains(hxmlCode, "-lib " + lib.getParameters()[0]))
             continue;
@@ -72,6 +89,9 @@ class Project
     }
   }
 
+  public var target:String = '';
+  public var language:String = '';
+
   public function new()
   {
   }
@@ -91,9 +111,9 @@ class Project
     return config;
   }
 
-  public function getLibraries():Array<Library>
+  public function getLibraries():LibraryList
   {
-    return [];
+    return null;
   }
 
   public function getDefines():Array<Define>

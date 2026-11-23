@@ -35,21 +35,30 @@ class BuildCommand extends Command
       {
         Sys.command('cd $path');
 
-        if (FileSystem.exists('$path/hmm.json'))
-        {
-          if (Sys.command('hmm-rs install') != 0)
+        var installLibs = function() {
+          if (FileSystem.exists('$path/hmm.json'))
           {
-            if (Sys.command('hmm install') != 0)
+            if (Sys.command('hmm-rs install') != 0)
             {
-              Sys.println("No HMM or HMM-RS found! Using base Haxelib...");
-              Sys.command('haxe -cp src -cp . -lib rocky -main Project -D mode=1 --interp');
+              if (Sys.command('hmm install') != 0)
+              {
+                Sys.println("No HMM or HMM-RS found! Using base Haxelib...");
+                Sys.command('haxe -cp src -cp . -lib rocky -main Project -D mode=1 --interp');
+              }
             }
           }
+          else
+          {
+            Sys.println("No HMM or HMM-RS configuration found! Using base Haxelib...");
+            Sys.command('haxe -cp src -cp . -lib rocky -main Project -D mode=1 --interp');
+          }
         }
-        else
+        installLibs();
+
+        if (!FileSystem.exists('.haxelib/rocky'))
         {
-          Sys.println("No HMM or HMM-RS configuration found! Using base Haxelib...");
-          Sys.command('haxe -cp src -cp . -lib rocky -main Project -D mode=1 --interp');
+          Sys.println("Rocky hasn't been installed. Installing from GitHub...");
+          Sys.command('haxelib git rocky https://github.com/Cug-Studios/rocky');
         }
 
         // Get the main class's name
@@ -67,7 +76,7 @@ class BuildCommand extends Command
 
         switch (args[1])
         {
-          case 'windows' | 'mac' | 'linux' | 'ios' | 'android':
+          case 'windows' | 'mac' | 'linux' | 'ios' | 'android' | 'cpp':
             hxmlCode += '\n--cpp project/${args[1]}/export/${buildMode}/bin';
 
           case 'hl':
@@ -75,6 +84,9 @@ class BuildCommand extends Command
 
           case 'hlc':
             hxmlCode += '\n-hl project/${args[1]}/export/${buildMode}/bin/$mainClass.c';
+
+          case 'interp' | 'eval':
+            hxmlCode += '\n--interp';
 
           default:
             if (customTargetInterface.length == 0)
@@ -122,7 +134,7 @@ class BuildCommand extends Command
             case 'html5' | 'web':
               Sys.command('./project/${args[1]}/export/${buildMode}/bin/index.html');
 
-            case 'windows' | 'mac' | 'linux' | 'ios' | 'android':
+            case 'windows' | 'mac' | 'linux' | 'ios' | 'android' | 'cpp':
               // To hell with Windows file paths!
               Sys.command('.${slash}project${slash}${args[1]}${slash}export${slash}${buildMode}${slash}bin${slash}$mainClass${buildMode == 'debug' ? '-debug' : ''}${Sys.systemName() == 'Windows' ? '.exe' : Sys.systemName() == 'Mac' ? '.app' : ''}');
 

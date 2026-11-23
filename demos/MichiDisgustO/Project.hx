@@ -15,27 +15,31 @@ class Project extends RockyProject
   public override function getAppConfig():AppConfig
   {
     var config:AppConfig = {};
-    config.name = "A Game";
-    config.description = "A Game";
+    config.name = "MichiDisgustO";
+    config.description = "A game, not created by MichiDisgustO, whatsoever.";
     config.version = "1.0.0.0000";
 
     config.mainClass = 'Main';
 
-    config.packageId = "com.cugstudios.agame";
-    config.company = "Cug Studios";
+    config.packageId = "com.yourcompany.michidisgusto";
+    config.company = "Your Company";
 
     return config;
   }
 
-  public override function getLibraries():Array<Library>
+  public override function getLibraries():LibraryList
   {
-    var list:Array<Library> = [];
+    var list = new LibraryList();
 
     // ----- Add libraries here! -----
-    list.push(Dev('rocky', '../../'));
+    list.push(Haxelib('rocky'));
     list.push(Haxelib('hxcpp'));
     // list.push(Git('tako', {url: "https://github.com/Cug-Studios/tako", ref: "main"}));
     // list.push(Git('ample', {url: "https://github.com/Cug-Studios/ample", ref: "main"}));
+
+    // Excludes hxcpp from the build if you aren't on a C++ target.
+    if (language != 'cpp')
+      list.exclude('hxcpp');
 
     return list;
   }
@@ -56,7 +60,7 @@ class Project extends RockyProject
     var list:Array<String> = [];
 
     // ----- Add compiler flags here! -----
-    list.push('-dce no');
+    //list.push('-dce no');
 
     return list;
   }
