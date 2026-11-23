@@ -57,13 +57,13 @@ class BuildCommand extends Command
         final mainClass:String = File.getContent('_____mainClass_____.txt'); // Load this from project file.
         FileSystem.deleteFile('_____mainClass_____.txt');
 
+        final buildMode:String = args.length > 2 ? args[2].substr(1) : 'release';
+
         var hxmlCode:String = '-lib rocky\n-cp src\n-cp .\n-main $mainClass';
         if (!FileSystem.exists('project/${args[1]}'))
-          FileSystem.createDirectory('project/${args[1]}');
+          FileSystem.createDirectory('project/${args[1]}/export/${buildMode}/bin');
 
         File.saveContent('project/${args[1]}/.gitignore', '/export');
-
-        final buildMode:String = args.length > 2 ? args[2].substr(1) : 'release';
 
         switch (args[1])
         {
@@ -71,10 +71,10 @@ class BuildCommand extends Command
             hxmlCode += '\n--cpp project/${args[1]}/export/${buildMode}/bin';
 
           case 'hl':
-            hxmlCode += '\n-hl project/${args[1]}/export/${buildMode}/bin/main.hl';
+            hxmlCode += '\n-hl project/${args[1]}/export/${buildMode}/bin/hlboot.dat';
 
           case 'hlc':
-            hxmlCode += '\n-hl project/${args[1]}/export/${buildMode}/bin/main.c\n-D hlgen.makefile=hxcpp';
+            hxmlCode += '\n-hl project/${args[1]}/export/${buildMode}/bin/$mainClass.c\n-D hlgen.makefile=hxcpp';
 
           default:
             if (customTargetInterface.length == 0)
@@ -109,12 +109,14 @@ class BuildCommand extends Command
         Sys.command('haxe', targetArgs);
 
         #if tako
-        tako.internal.tools.TakoTools.copyBinaries('$path/bin/$target');
+        tako.internal.tools.TakoTools.copyBinaries('project/${args[1]}/export/${buildMode}/bin');
         Sys.println('Copying Tako binaries...');
         #end
 
         if (args[0] == 'test')
         {
+          final slash = Sys.systemName() == 'Windows' ? '\\' : '/';
+
           switch (args[1])
           {
             case 'html5' | 'web':
@@ -122,14 +124,25 @@ class BuildCommand extends Command
 
             case 'windows' | 'mac' | 'linux' | 'ios' | 'android':
               // To hell with Windows file paths!
-              final slash = Sys.systemName() == 'Windows' ? '\\' : '/';
               Sys.command('.${slash}project${slash}${args[1]}${slash}export${slash}${buildMode}${slash}bin${slash}$mainClass${buildMode == 'debug' ? '-debug' : ''}${Sys.systemName() == 'Windows' ? '.exe' : Sys.systemName() == 'Mac' ? '.app' : ''}');
 
             case 'hl':
-              Sys.command('hl project/${args[1]}/export/${buildMode}/bin/main.hl');
+              for (f in FileSystem.readDirectory(Sys.getEnv('HASHLINK'))) {
+                if (f == 'include')
+                  continue;
+
+                var savedF = f;
+                if (savedF == 'hl.exe')
+                  savedF = '$mainClass.exe';
+
+                File.saveBytes('project/${args[1]}/export/${buildMode}/bin/$savedF', File.getBytes(Sys.getEnv('HASHLINK') + '/$f'));
+              }
+              Sys.command('cd project/${args[1]}/export/${buildMode}/bin');
+              Sys.command('.${slash}$mainClass.exe');
+              Sys.command('cd ${Run.cwd}');
 
             case 'hlc':
-              Sys.command('./project/${args[1]}/export/${buildMode}/bin/main${buildMode == 'debug' ? '-debug' : ''}.exe');
+              Sys.command('.${slash}project${slash}${args[1]}${slash}export${slash}${buildMode}${slash}bin${slash}$mainClass${buildMode == 'debug' ? '-debug' : ''}.exe');
           }
         }
       }
